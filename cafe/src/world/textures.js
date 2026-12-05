@@ -66,7 +66,7 @@ export const menuTex = canvasTex(1024, 420, (g, w, h) => {
 }, null);
 export const neonTex = canvasTex(1024, 256, (g, w, h) => {
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '128px DungGeunMo';
-  for (const [blur, col] of [[60, '#ff3d7f'], [30, '#ff6f9c'], [8, '#ffd6e4']]) { g.shadowColor = col; g.shadowBlur = blur; g.fillStyle = '#ffe3ee'; g.fillText('연애해방 cafe ♡', w / 2, h / 2); }
+  for (const [blur, col] of [[60, '#ff3d7f'], [30, '#ff6f9c'], [8, '#ffd6e4']]) { g.shadowColor = col; g.shadowBlur = blur; g.fillStyle = '#ffe3ee'; g.fillText('연애해방 cafe ☕', w / 2, h / 2); }
 }, null);
 export const viewTex = canvasTex(512, 512, (g, w, h) => {
   const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#a9d6f2'); sky.addColorStop(.6, '#ffe9dc'); sky.addColorStop(1, '#ffe0cf');

@@ -4,7 +4,7 @@ import { addMsg, chatEl, closeChat, liveIncoming, liveTyping, openChat, openLive
 import { free, inSofa, leaveFree } from '../chat/freeChat.js';
 import { openGroupChat } from '../chat/groupChat.js';
 import { levelOf, profile, save } from '../core/profile.js';
-import { camera } from '../core/renderer.js';
+import { camera, scene } from '../core/renderer.js';
 import { G } from '../core/state.js';
 import { $, $$, PI } from '../core/util.js';
 import { transition } from './flow.js';
@@ -221,7 +221,34 @@ async function claimWaiting(title) {
   if (G.seated !== st) { if (res.ok) net.leaveSeat().then(refreshBoard); return; }   // 그새 일어남
   if (!res.ok) { toast(REASONS[res.reason] || '자리에 앉지 못했어요. 잠시 후 다시 시도해 주세요'); st.live = false; standCasual(); refreshBoard(); return; }
   if (res.room_status === 'active') startLiveChat();
+  else simFallback(st);
   refreshBoard();
+}
+// 발표용 시뮬: 실제 상대가 SIM_FALLBACK_MS 안에 안 오면 서버 자리를 비우고 NPC가 대신 와서 앉음
+// 발표가 끝나면 SIM_FALLBACK을 false로 바꾸면 실제 사람만 기다리던 원래 동작으로 돌아감
+const SIM_FALLBACK = true, SIM_FALLBACK_MS = 10000;
+function simFallback(st) {
+  if (!SIM_FALLBACK) return;
+  const tok = G.waitToken;
+  setTimeout(async () => {
+    if (tok !== G.waitToken || G.seated !== st || st.mode !== 'wait' || !st.live) return;   // 그새 일어났거나 실제 대화가 시작됨
+    const opp = oppositeOf(st.seat).occ;                                               // 'reserved' = 내가 기다리는 맞은편(빈자리)
+    if (opp && opp !== 'reserved') return simFallback(st);                             // 맞은편에 누가 보이면 조금 더 기다림
+    st.live = false;                                   // 지금부터 오는 실제 대화방 알림은 무시 (liveRoomEvent가 st.live를 봄)
+    try { await net.leaveSeat(); } catch (e) {}
+    refreshBoard();
+    if (tok !== G.waitToken || G.seated !== st || st.mode !== 'wait') return;
+    oneOnOneArrival(true);
+  }, SIM_FALLBACK_MS);
+}
+// 시뮬로 온 NPC는 대화가 끝나면 잠시 뒤 사라짐 → 그 자리는 다시 실제 사람이 앉을 수 있는 빈자리
+export function dismissSim(entry) {
+  if (!entry?.sim || entry.gone) return; entry.gone = true;
+  setTimeout(() => {
+    scene.remove(entry.ch); const i = npcs.indexOf(entry); if (i >= 0) npcs.splice(i, 1);
+    if (entry.seat.occ === 'npc') entry.seat.occ = null;
+    refreshBoard();
+  }, 1500);
 }
 const leaveLive = () => net.leaveSeat().then(refreshBoard, refreshBoard);
 
@@ -313,6 +340,7 @@ export function standCasual() {
   if (!G.seated || !G.seated.casual) return;
   const st = G.seated, s = st.seat;
   if (st.live) leaveLive();
+  if (st.mode === 'chat') dismissSim(st.partner);
   G.waitToken++; closeModal('#titleModal'); closeModal('#relaxModal');
   if (!st.group && !st.solo) { const o = oppositeOf(s); if (o.occ === 'reserved') o.occ = null; }
   s.occ = null; G.seated = null; document.body.classList.remove('casual');
@@ -397,15 +425,15 @@ function walkIn(seat, ch, done) {
   });
 }
 const nextListener = () => ({ type: 'listener', ...ARRIVALS[arrivalIdx++ % ARRIVALS.length] });
-function oneOnOneArrival() {
+function oneOnOneArrival(sim = false) {
   const seat = oppositeOf(G.seated.seat);
   const data = G.role === 'talk' ? nextListener() : talkerData(G.talkIdx++);
   const ch = makeMember(data, data.type === 'listener' ? '🙋 제가 들을게요' : 'THOUGHT');
-  const entry = { ch, table: seat.table, seat, state: 'arriving', data }; npcs.push(entry);
+  const entry = { ch, table: seat.table, seat, state: 'arriving', data, sim }; npcs.push(entry);
   const tok = G.waitToken;
   walkIn(seat, ch, () => {
     seat.occ = 'npc';
-    if (tok !== G.waitToken || !G.seated || G.seated.mode !== 'wait') { entry.state = 'done'; decorate(ch, { ...plainDecor(data), bubble: '🍀 다음에 만나요' }); return; }
+    if (tok !== G.waitToken || !G.seated || G.seated.mode !== 'wait') { entry.state = 'done'; decorate(ch, { ...plainDecor(data), bubble: '🍀 다음에 만나요' }); dismissSim(entry); return; }
     entry.state = 'chatting';
     toChatSeat();
     Object.assign(G.seated, { mode: 'chat', data, ch, partner: entry });
@@ -474,6 +502,7 @@ export async function finishSession() {
       const partner = n.mode === 'chat' ? n.partner : n;
       partner.state = 'done';
       decorate(partner.ch, { ...plainDecor(partner.data), bubble: undefined });
+      dismissSim(partner);
     }
     decoratePlayer();
   });

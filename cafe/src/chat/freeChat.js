@@ -41,7 +41,7 @@ export function leaveFree(silent) {
 export function freeTick(dt) {
   const sofa = inSofa();
   if (free.joined && (!sofa || G.seated.table !== free.room)) leaveFree(true);
-  const show = sofa && !sliding && !chatEl.classList.contains('show') && !$$('.modal').some(m => !m.classList.contains('hidden'));
+  const show = !!sofa && !sliding && !chatEl.classList.contains('show') && !$$('.modal').some(m => !m.classList.contains('hidden'));
   const w = $('#freeBtn');
   if (show !== w.classList.contains('show')) { w.textContent = free.joined ? '💬 채팅창 열기' : '💬 채팅 참여하기'; w.classList.toggle('show', show); }
   if (free.joined && free.people.length && (free.timer -= dt) <= 0) { free.timer = 7 + Math.random() * 7; freeSay(free.people[Math.floor(Math.random() * free.people.length)], pick(FREE_CHATTER)); }

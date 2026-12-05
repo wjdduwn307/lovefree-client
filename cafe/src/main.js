@@ -44,6 +44,10 @@ await initLive(); setupLive();             // 로그인했으면 1:1 자리에�
 placeMenu(); populate('listen'); refreshMenu();
 // 연결이 끊겼다가 다시 들어오면(새로고침 포함) 마지막 층의 시작 지점에서 이어서
 let reconnecting = false;
+// 새로고침했을 때만 이어서 들어감. 사이트에 갔다가 '입장하기'나 뒤로 가기로 다시 오면 카페 홈 화면부터
+// (사이트와 카페가 같은 주소라 sessionStorage가 남아 있어서, 확인 안 하면 1층 입구로 바로 들어가 버림)
+const isReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+if (!isReload) try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
 try { const ss = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); if (ss && (ss.role === 'listen' || ss.role === 'talk')) { reconnecting = true; startCafe.reconnect = true; startCafe(ss.role, ss.floor === 2 ? 2 : 1); } } catch (e) {}
 // 처음 온 사람은 카페에서 쓸 닉네임부터 정하게 함
 if (needsNickname && !reconnecting) { document.getElementById('profileBtn').click(); toast('카페에서 쓸 닉네임을 정해주세요 ☕'); }

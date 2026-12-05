@@ -15,7 +15,6 @@ export function refreshMenu() {
   $('#mBar').style.width = (into / 5 * 100) + '%';
   $('#mCount').textContent = `들어준 고민 ${profile.count}회`;
   $('#mNext').textContent = `Lv.${lv + 1}까지 ${5 - into}회`;
-  $('#tCount').textContent = profile.count + '회';
   setColors(player, profile.color, profile.hair);
   decoratePlayer();
 }

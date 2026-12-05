@@ -8,7 +8,7 @@ import { keys, resetJoy } from './input.js';
 import { PITCH0, snapCamera } from './loop.js';
 import { populate } from './npcs.js';
 import { SPAWN, decoratePlayer, player } from './player.js';
-import { setSeatHud, updatePrompt } from './seating.js';
+import { dismissSim, setSeatHud, updatePrompt } from './seating.js';
 import { resetOrder } from '../order/ordering.js';
 import { placeMenu, refreshMenu, refreshRoleChip } from '../ui/menuScreen.js';
 import { closeModal, openModal, toast } from '../ui/modals.js';
@@ -51,6 +51,7 @@ function leaveSeatState() {
     closeChat();
     const st = G.seated; G.seated = null;
     if (st.live) net.leaveSeat().then(refreshBoard, refreshBoard);
+    if (st.mode === 'chat') dismissSim(st.partner);
     if (st.mode !== 'npc') st.seat.occ = null;
     if (!st.group) { const o = oppositeOf(st.seat); if (o.occ === 'reserved') o.occ = null; }
   }

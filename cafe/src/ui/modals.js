@@ -1,5 +1,5 @@
 import '../core/util.js';   // waits for the fonts before anything draws text
-import { COLORS, HAIRS, levelOf, profile, save, saveRemote } from '../core/profile.js';
+import { COLORS, HAIRS, profile, save, saveRemote } from '../core/profile.js';
 import { $, $$ } from '../core/util.js';
 import { player } from '../game/player.js';
 import { refreshMenu } from './menuScreen.js';
@@ -42,15 +42,6 @@ $('#pSave').addEventListener('click', () => {
   profile.color = draft.color; profile.hair = draft.hair; save(); refreshMenu(); closeModal('#profileModal');
   saveRemote().then(ok => { if (!ok) toast('프로필을 계정에 저장하지 못했어요. 잠시 후 다시 저장해 주세요'); });
 });
-// test level controls
-function setCount(c) {
-  const before = levelOf(profile.count);
-  profile.count = Math.max(0, c); save(); refreshMenu();
-  if (levelOf(profile.count) >= 10 && before < 10) toast('🪽 Lv.10 · 천사 날개가 생겼어요!');
-}
-$('#tPlus').onclick = () => setCount(profile.count + 5);
-$('#tMinus').onclick = () => setCount(profile.count - 5);
-$('#tWing').onclick = () => setCount(Math.max(50, profile.count));
 
 /* ---------- toast ---------- */
 let toastT;
