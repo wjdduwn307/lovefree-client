@@ -212,6 +212,11 @@ a { color: inherit; text-decoration: none; }
   background: #fffdfa;
 }
 .b-feed-column, .b-place-column { min-width: 0; }
+/* 왼쪽 고민 카드 두 개가 오른쪽 장소 박스와 아래 끝이 맞도록 남는 높이를 나눠 가짐 */
+.b-feed-column { display: flex; flex-direction: column; }
+.b-feed-column .b-story-list { flex: 1; grid-auto-rows: 1fr; }
+.b-feed-column .story-compact { display: flex; flex-direction: column; }.b-feed-column .story-compact .story-stats { margin-top: auto; }
+@media (max-width: 760px) { .b-feed-column .b-story-list { grid-auto-rows: auto; } }
 .b-story-list { display: grid; gap: 13px; }
 .b-story-list .story-compact { border-color: #eee3e5; background: #fff; }
 .b-story-list .story-compact h3 { font-size: 16px; }
@@ -220,7 +225,7 @@ a { color: inherit; text-decoration: none; }
 .b-place-more { display: inline-flex; flex: none; align-items: center; gap: 3px; padding: 7px 11px; border: 1px solid #f3cbd7; border-radius: 20px; color: var(--pink); background: #fff5f8; font-size: 11px; font-weight: 800; cursor: pointer; transition: .2s ease; }
 .b-place-more:hover { color: #fff; border-color: var(--pink); background: var(--pink); box-shadow: 0 6px 16px rgba(237,21,86,.22); }
 .b-place-heading h2 { margin: 6px 0 0; font-size: 22px; line-height: 1.35; letter-spacing: -.05em; }
-.b-map { position: relative; height: 180px; overflow: hidden; border-radius: 18px; background: #eaf2f1; transition: box-shadow .2s ease; }
+.b-map { position: relative; height: 150px; overflow: hidden; border-radius: 18px; background: #eaf2f1; transition: box-shadow .2s ease; }
 .map-grid {
   position: absolute; inset: -40px; opacity: .8;
   background-image: linear-gradient(25deg, transparent 48%, white 49% 52%, transparent 53%), linear-gradient(100deg, transparent 48%, white 49% 52%, transparent 53%);

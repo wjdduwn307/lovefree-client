@@ -177,18 +177,18 @@ export function Header({
             고민 피드
           </a>
           <a
-            className={active === "places" ? "nav-active" : ""}
-            href="/places"
-            onClick={go("places")}
-          >
-            해방 장소
-          </a>
-          <a
             className={active === "reviews" ? "nav-active" : ""}
             href="#reviews"
             onClick={go("reviews")}
           >
             해결 후기
+          </a>
+          <a
+            className={active === "places" ? "nav-active" : ""}
+            href="/places"
+            onClick={go("places")}
+          >
+            해방 장소
           </a>
           <button
             className="icon-button header-cafe"
