@@ -262,7 +262,10 @@ button.b-map:hover, button.b-map:focus-visible, .b-place-column:has(.b-place-mor
 @media (max-width: 760px) { .place-review-slider { height: 140px; } .place-review-slide { grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 12px; } .place-review-thumb { width: 92px; } }
 .b-place-list { display: grid; margin-top: 13px; }
 .b-place-item { display: grid; grid-template-columns: 26px 1fr auto 18px; gap: 9px; align-items: center; padding: 11px 3px; border-bottom: 1px solid #f2ebed; }
-.place-rank { color: #d4c5ca; font-size: 9px; font-weight: 800; }.b-place-item strong, .b-place-item span { display: block; }
+.place-rank { color: var(--pink); font-size: 11px; font-weight: 800; }
+/* 순위마다 진하기를 다르게: 1위 진한 핑크 → 3위 연한 핑크 */
+.b-place-item:nth-child(2) .place-rank { color: #f06b93; }
+.b-place-item:nth-child(3) .place-rank { color: #f5a3bc; }.b-place-item strong, .b-place-item span { display: block; }
 .b-place-item strong { font-size: 12px; }.b-place-item div span { color: #998d91; font-size: 9px; }.b-place-item > b { color: #887b80; font-size: 9px; }
 .b-place-item > svg { color: #b4a7ab; }
 /* 장소 종류별 그라데이션 (홈 인기 장소 · 해방 장소 사진 없는 후기 공통) */
