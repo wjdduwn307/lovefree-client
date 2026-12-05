@@ -222,7 +222,7 @@ export function Header({
           {session && (
             <button
               className="icon-button"
-              aria-label="내 정보"
+              aria-label="프로필"
               onClick={() => onNavigate?.("profile")}
             >
               <Icon name="user" />
@@ -380,7 +380,7 @@ export function MobileNav({
         onClick={go("profile")}
       >
         <Icon name="user" />
-        <span>내 정보</span>
+        <span>프로필</span>
       </a>
     </nav>
   )
