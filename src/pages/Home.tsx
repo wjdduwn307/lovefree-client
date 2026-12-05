@@ -412,6 +412,9 @@ function CafeSlide({ onEnter }: { onEnter: () => void }) {
         </span>
         <h1>
           연애해방 <em>cafe</em>
+          <span className="hero-cafe-cup" aria-hidden="true">
+            {"\u2615\uFE0E"}
+          </span>
         </h1>
         <p>실시간으로 해방이들과 해방's talk</p>
         <button className="hero-cafe-button" onClick={onEnter}>
@@ -710,6 +713,15 @@ function HomePlaces({
     return places.sort((a, b) => score(b) - score(a)).slice(0, 3)
   }, [reviews, myLocation])
   const openPlace = (placeId: string) => navigate("/places", { state: { placeId } })
+  // 최근 장소 후기 5개 (글이 있는 것만) → 카드로 넘겨 보기
+  const recent = useMemo(
+    () =>
+      reviews
+        .filter((review) => review.body.trim())
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, 5),
+    [reviews],
+  )
 
   return (
     <aside className="b-place-column" id="places">
@@ -726,16 +738,27 @@ function HomePlaces({
           해방 장소 지도 보기 <Icon name="arrow" size={14} />
         </button>
       </div>
-      {/* 지도 그림 어디를 눌러도 해방 장소 지도로 */}
-      <button className="b-map" onClick={() => onNavigate?.("places")} aria-label="해방 장소 지도 보기">
-        <div className="map-grid" />
-        <span className="b-map-pin main-pin">
-          <Icon name="heart" size={18} />
-        </span>
-        <span className="b-map-pin sub-pin">
-          <Icon name="map" size={16} />
-        </span>
-      </button>
+      {recent.length > 0 ? (
+        <PlaceReviewSlider
+          reviews={recent}
+          onOpen={(review) =>
+            navigate("/places", {
+              state: { placeId: review.place.id, reviewId: review.id },
+            })
+          }
+        />
+      ) : (
+        // 후기가 아직 없으면 지도 그림 (어디를 눌러도 해방 장소 지도로)
+        <button className="b-map" onClick={() => onNavigate?.("places")} aria-label="해방 장소 지도 보기">
+          <div className="map-grid" />
+          <span className="b-map-pin main-pin">
+            <Icon name="heart" size={18} />
+          </span>
+          <span className="b-map-pin sub-pin">
+            <Icon name="map" size={16} />
+          </span>
+        </button>
+      )}
       <div className="b-place-list">
         {top.length === 0 ? (
           <button className="b-place-item" onClick={() => onNavigate?.("placeWrite")}>
@@ -771,6 +794,116 @@ function HomePlaces({
         )}
       </div>
     </aside>
+  )
+}
+
+// 홈 장소 박스: 최근 장소 후기를 한 장씩 손으로 넘겨 봄 (위 큰 슬라이드와 겹치지 않게 자동 넘김 없음)
+function PlaceReviewSlider({
+  reviews,
+  onOpen,
+}: {
+  reviews: PlaceReview[]
+  onOpen: (review: PlaceReview) => void
+}) {
+  const [index, setIndex] = useState(0)
+  const count = reviews.length
+  const go = (step: number) => setIndex((i) => (i + step + count) % count)
+  const touchStart = useRef<number | null>(null)
+
+  // 트랙패드 가로 스와이프 (한 번에 한 장)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || count < 2) return
+    let travelled = 0
+    let locked = false
+    let idleTimer: number | undefined
+    function onWheel(e: WheelEvent) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+      e.preventDefault()
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(() => {
+        locked = false
+        travelled = 0
+      }, 220)
+      if (locked) return
+      travelled += e.deltaX
+      if (Math.abs(travelled) < 45) return
+      setIndex((i) => (i + (travelled > 0 ? 1 : count - 1)) % count)
+      locked = true
+    }
+    el.addEventListener("wheel", onWheel, { passive: false })
+    return () => {
+      el.removeEventListener("wheel", onWheel)
+      window.clearTimeout(idleTimer)
+    }
+  }, [count])
+
+  return (
+    <div
+      ref={ref}
+      className="place-review-slider"
+      aria-roledescription="carousel"
+      aria-label="최근 장소 후기"
+      onTouchStart={(e) => (touchStart.current = e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (touchStart.current === null) return
+        const dx = e.changedTouches[0].clientX - touchStart.current
+        touchStart.current = null
+        if (Math.abs(dx) >= 40) go(dx < 0 ? 1 : -1)
+      }}
+    >
+      <div
+        className="place-review-track"
+        style={{ transform: `translateX(-${index * 100}%)` }}
+      >
+        {reviews.map((review, i) => (
+          <button
+            key={review.id}
+            className="place-review-slide"
+            aria-hidden={i !== index}
+            tabIndex={i === index ? 0 : -1}
+            onClick={() => onOpen(review)}
+          >
+            {review.imageUrl ? (
+              <img className="place-review-thumb" src={review.imageUrl} alt="" loading="lazy" />
+            ) : (
+              <span
+                className={`place-review-thumb place-fallback-${review.place.category}`}
+                aria-hidden="true"
+              >
+                <CategoryIcon category={review.place.category} size={28} />
+              </span>
+            )}
+            <span className="place-review-body">
+              <span className="place-review-top">
+                <strong>{review.place.name}</strong>
+                <em>★ {review.rating.toFixed(1)}</em>
+              </span>
+              <small>
+                {review.place.category} · {review.time}
+              </small>
+              <q>{review.body}</q>
+            </span>
+          </button>
+        ))}
+      </div>
+      {count > 1 && (
+        <div className="place-review-controls">
+          <button aria-label="이전 후기" onClick={() => go(-1)}>
+            <Icon name="arrow" size={14} />
+          </button>
+          <span className="place-review-dots" aria-hidden="true">
+            {reviews.map((review, i) => (
+              <i key={review.id} className={i === index ? "active" : ""} />
+            ))}
+          </span>
+          <button aria-label="다음 후기" onClick={() => go(1)}>
+            <Icon name="arrow" size={14} />
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
 
