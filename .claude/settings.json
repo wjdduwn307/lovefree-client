@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(cafe/.env)",
+      "Read(cafe/.env.*)",
+      "Read(!cafe/.env.example)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Edit(!.env.example)",
+      "Edit(cafe/.env)",
+      "Edit(cafe/.env.*)",
+      "Edit(!cafe/.env.example)",
+      "Edit(*.pem)",
+      "Edit(*.key)",
+      "Bash(rm -rf *)",
+      "Bash(git push --force*)",
+      "Bash(git reset --hard*)"
+    ]
+  }
+}
