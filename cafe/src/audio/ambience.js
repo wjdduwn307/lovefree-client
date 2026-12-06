@@ -67,13 +67,13 @@ export const Ambience = (() => {
     notes.forEach((m, i) => {
       const o = ctx.createOscillator(), g = gain(0); o.type = 'triangle'; o.frequency.value = hz(m); o.detune.value = r(-6, 6);
       o.connect(g); g.connect(lp); const tt = t + i * 0.03;
-      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(0.022, tt + 0.08); g.gain.exponentialRampToValueAtTime(0.0008, tt + 3.9);
+      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(0.011, tt + 0.08); g.gain.exponentialRampToValueAtTime(0.0008, tt + 3.9);
       o.start(tt); o.stop(tt + 4);
     });
     if (Math.random() < 0.6) {  // a little melody note on top
       const o = ctx.createOscillator(), g = gain(0), m = notes[3] + [5, 7, 9, 12][(Math.random() * 4) | 0], tt = t + r(0.8, 2.2);
       o.type = 'sine'; o.frequency.value = hz(m); o.connect(g); g.connect(lp);
-      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(0.018, tt + 0.02); g.gain.exponentialRampToValueAtTime(0.0006, tt + 1.6);
+      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(0.009, tt + 0.02); g.gain.exponentialRampToValueAtTime(0.0006, tt + 1.6);
       o.start(tt); o.stop(tt + 1.7);
     }
   }
