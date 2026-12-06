@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { INQUIRY_CATEGORIES, sendInquiry, type InquiryCategory } from '../data/inquiries'
+import { ApiError } from '../lib/api'
 
 const MAX_LENGTH = 2000
 
@@ -24,8 +25,12 @@ export default function InquiryModal({ onClose }: { onClose: () => void }) {
     try {
       await sendInquiry({ category, replyEmail, body })
       setDone(true)
-    } catch {
-      setError('문의를 보내지 못했어요. 잠시 후 다시 시도해 주세요.')
+    } catch (err) {
+      setError(
+        err instanceof ApiError && err.status === 429
+          ? '문의를 너무 많이 보냈어요. 10분 뒤에 다시 보내 주세요.'
+          : '문의를 보내지 못했어요. 잠시 후 다시 시도해 주세요.',
+      )
     } finally {
       setSubmitting(false)
     }
