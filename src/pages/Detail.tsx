@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react"
 import { useNavigate, useRevalidator } from "react-router"
 import {
+  adminHidePost,
+  adminUnhidePost,
   createComment,
   deleteComment,
   deletePost,
@@ -11,7 +13,8 @@ import {
   type PostComment,
   type Resolution,
 } from "../data/feedPosts"
-import { useConfirm } from "../lib/confirm"
+import { useConfirm, usePromptReason } from "../lib/confirm"
+import { useToast } from "../lib/toast"
 import { useIsAdmin } from "../lib/useIsAdmin"
 import { displayRelationship, relationshipLabel } from "../lib/relationship"
 import type { Page } from "../types"
@@ -44,6 +47,8 @@ export default function Detail({
   const [busy, setBusy] = useState(false)
   const [showLogin, setShowLogin] = useState(false)
   const confirm = useConfirm()
+  const askReason = usePromptReason()
+  const showToast = useToast()
 
   async function run(action: () => Promise<unknown>) {
     if (busy) return false
@@ -170,6 +175,29 @@ export default function Detail({
     if (await run(() => deletePost(post.id))) navigate("/feed")
   }
 
+  // 관리자: 남의 글 숨기기(이유 기록) / 다시 공개. 완전 삭제는 관리자 페이지의 숨긴 글 목록에서
+  async function hidePost() {
+    const reason = await askReason({
+      title: "이 글을 숨길까요?",
+      message: "피드·검색에서 사라지고 글쓴이에게만 숨긴 이유가 보여요. 관리자 페이지에서 되돌리거나 삭제할 수 있어요.",
+      confirmLabel: "숨기기",
+      placeholder: "숨기는 이유 (예: 광고, 욕설, 개인정보 노출)",
+    })
+    if (reason === null) return
+    if (await run(() => adminHidePost(post.id, reason))) {
+      showToast("글을 숨겼어요")
+      await revalidator.revalidate()
+    }
+  }
+
+  async function unhidePost() {
+    if (!(await confirm({ title: "이 글을 다시 공개할까요?", confirmLabel: "다시 공개" }))) return
+    if (await run(() => adminUnhidePost(post.id))) {
+      showToast("글을 다시 공개했어요")
+      await revalidator.revalidate()
+    }
+  }
+
   async function removeResolution() {
     if (!(await confirm({ title: "후기를 삭제할까요?", confirmLabel: "삭제" }))) return
     if (await run(() => deleteResolution(post.id))) navigate(`/feed/${post.id}`)
@@ -187,6 +215,26 @@ export default function Detail({
         </button>
 
         <article className="detail-article">
+          {post.hiddenAt && (
+            // 숨긴 글은 글쓴이 본인과 관리자만 볼 수 있음
+            <div className="hidden-post-notice" role="note">
+              <Icon name="sparkle" size={16} />
+              <div>
+                <strong>{post.isMine ? "관리자가 숨긴 글이에요" : "숨긴 글이에요"}</strong>
+                <p>
+                  {post.isMine
+                    ? "다른 해방이들에게는 보이지 않아요."
+                    : "글쓴이와 관리자에게만 보여요."}
+                  {post.hiddenReason && ` 이유: ${post.hiddenReason}`}
+                </p>
+              </div>
+              {isAdmin && (
+                <button className="admin-moderate" disabled={busy} onClick={unhidePost}>
+                  다시 공개
+                </button>
+              )}
+            </div>
+          )}
           <div className="detail-topic-row">
             <div>
               <span>{post.category}</span>
@@ -247,6 +295,13 @@ export default function Detail({
               </button>
               <button className="danger" disabled={busy} onClick={removePost}>
                 글 삭제
+              </button>
+            </div>
+          )}
+          {isAdmin && !post.isMine && !post.hiddenAt && (
+            <div className="owner-actions">
+              <button className="admin-moderate" disabled={busy} onClick={hidePost}>
+                관리자 · 숨기기
               </button>
             </div>
           )}

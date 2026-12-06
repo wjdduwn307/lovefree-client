@@ -27,6 +27,9 @@ export type FeedPost = {
   isLiked: boolean
   // 탈퇴한 사람이 쓴 글 → "떠난 해방이"(회색)로 표시
   authorLeft: boolean
+  // 관리자가 숨긴 글이면 숨긴 시각·이유 (글쓴이와 관리자에게만 옴)
+  hiddenAt: string | null
+  hiddenReason: string | null
   resolution?: Resolution
 }
 
@@ -82,6 +85,8 @@ type ApiPost = {
   isAdminAuthor: boolean
   isLiked: boolean
   authorLeft: boolean
+  hiddenAt?: string | null
+  hiddenReason?: string | null
   resolution: { title: string; body: string; changed: string[]; createdAt: string } | null
 }
 
@@ -142,6 +147,8 @@ function toPost(row: ApiPost): FeedPost {
     isSaved: Boolean(row.savedAt),
     isLiked: row.isLiked,
     authorLeft: row.authorLeft ?? false,
+    hiddenAt: row.hiddenAt ?? null,
+    hiddenReason: row.hiddenReason ?? null,
     resolution: row.resolution
       ? {
           title: row.resolution.title,
@@ -283,4 +290,39 @@ export async function createComment(postId: number, body: string, parentId: numb
 // 답글이 달린 댓글은 "삭제된 댓글입니다"로 남고, 아니면 완전히 지워짐
 export async function deleteComment(commentId: number) {
   await api.delete(`/api/comments/${commentId}`)
+}
+
+// ---------- 관리자: 게시글 숨기기 → 되돌리기 또는 삭제(이유 기록) ----------
+
+export type DeletionLog = {
+  id: number
+  postId: number
+  category: string | null
+  title: string
+  bodyExcerpt: string
+  hiddenReason: string | null
+  reason: string
+  deletedAt: string
+}
+
+export async function adminHidePost(postId: number, reason: string) {
+  await api.post(`/api/admin/posts/${postId}/hide`, { reason })
+}
+
+export async function adminUnhidePost(postId: number) {
+  await api.delete(`/api/admin/posts/${postId}/hide`)
+}
+
+export async function adminDeletePost(postId: number, reason: string) {
+  await api.post(`/api/admin/posts/${postId}/delete`, { reason })
+}
+
+export async function fetchHiddenPosts() {
+  const { data } = await api.get<PostList>("/api/admin/posts/hidden")
+  return data.posts.map(toPost)
+}
+
+export async function fetchDeletionLogs() {
+  const { data } = await api.get<{ logs: DeletionLog[] }>("/api/admin/posts/deleted")
+  return data.logs
 }

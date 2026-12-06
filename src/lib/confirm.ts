@@ -18,3 +18,15 @@ export const ConfirmContext = createContext<Confirm>(async () => false)
 export function useConfirm() {
   return useContext(ConfirmContext)
 }
+
+// 이유를 적는 확인 창 (관리자 숨기기·삭제). 확인하면 적은 이유, 취소하면 null
+//   const askReason = usePromptReason()
+//   const reason = await askReason({ title: "숨길까요?", placeholder: "예: 광고" })
+export type PromptOptions = ConfirmOptions & { placeholder?: string }
+export type PromptReason = (options: PromptOptions) => Promise<string | null>
+
+export const PromptReasonContext = createContext<PromptReason>(async () => null)
+
+export function usePromptReason() {
+  return useContext(PromptReasonContext)
+}

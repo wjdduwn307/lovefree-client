@@ -1036,6 +1036,23 @@ button.b-place-item:hover strong { color: var(--pink); }
 }
 
 /* 관리자 화면 탭 + 문의함 */
+/* 관리자 게시글 관리: 숨기기 버튼, 숨긴 글 안내, 숨긴 글·삭제 기록 목록 */
+.owner-actions .admin-moderate, .hidden-post-notice .admin-moderate { color: var(--hot-pink); border-color: #ffb3e0; background: #fff6fb; }
+.hidden-post-notice { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 20px; padding: 14px 16px; border: 1px solid #ffc9e3; border-radius: 14px; color: #7a3a5c; background: #fff4fa; }
+.hidden-post-notice > svg { flex: none; margin-top: 2px; color: var(--hot-pink); }
+.hidden-post-notice > div { flex: 1; min-width: 0; }
+.hidden-post-notice strong { font-size: 14px; }
+.hidden-post-notice p { margin: 4px 0 0; color: #8a5a73; font-size: 13px; line-height: 1.6; }
+.hidden-post-notice .admin-moderate { flex: none; height: 34px; padding: 0 12px; border: 1px solid #ffb3e0; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.admin-post-title { display: block; margin: 10px 0 6px; padding: 0; border: 0; color: #241d20; background: none; font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
+.admin-post-title:not(.is-static):hover { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+.admin-moderation-reason { margin: 0 0 10px; color: #5f5357; font-size: 13px; line-height: 1.6; }
+.admin-moderation-reason b { margin-right: 6px; color: var(--hot-pink); font-size: 12px; }
+.admin-moderation-reason.is-delete b { color: #c8384f; }
+.admin-log-excerpt { margin: 0 0 8px; color: #8a7d82; font-size: 13px; line-height: 1.6; word-break: break-word; }
+.confirm-reason { width: 100%; min-height: 76px; margin-top: 14px; padding: 10px 12px; resize: vertical; border: 1px solid #e7dfe2; border-radius: 12px; outline: 0; color: #41363a; background: #fff; font-family: inherit; font-size: 16px; line-height: 1.5; text-align: left; }
+.confirm-reason:focus { border-color: #ee8fac; box-shadow: 0 0 0 3px #fff0f4; }
+.confirm-ok:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 .admin-tabs { display: flex; gap: 6px; margin-bottom: 18px; }
 .admin-tabs button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid #eadfe2; border-radius: 999px; color: #6f6368; background: #fff; font-size: 12px; font-weight: 700; }
 .admin-tabs button.is-active { color: #fff; border-color: var(--pink); background: var(--pink); }

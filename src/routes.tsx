@@ -12,6 +12,8 @@ import {
 } from "react-router"
 import {
   fetchComments,
+  fetchDeletionLogs,
+  fetchHiddenPosts,
   fetchMyPosts,
   fetchMyProfile,
   fetchPost,
@@ -31,7 +33,12 @@ import {
   fetchSavedPlaces,
 } from "./data/places"
 import { fetchInquiries } from "./data/inquiries"
-import { ConfirmContext, type ConfirmOptions } from "./lib/confirm"
+import {
+  ConfirmContext,
+  PromptReasonContext,
+  type ConfirmOptions,
+  type PromptOptions,
+} from "./lib/confirm"
 import { LoginPromptContext, usePromptLogin } from "./lib/loginPrompt"
 import { ToastContext } from "./lib/toast"
 import { supabase } from "./lib/supabase"
@@ -117,11 +124,14 @@ async function searchLoader({ request }: LoaderFunctionArgs) {
 async function adminLoader() {
   if (!(await fetchIsAdmin())) throw redirect(paths.home)
   // 문의함 테이블(009_inquiries.sql)이 아직 없어도 Hot 주제 관리는 열리게
-  const [terms, inquiries] = await Promise.all([
+  // 숨긴 글·삭제 기록은 021_post_moderation.sql을 실행하기 전이면 빈 목록
+  const [terms, inquiries, hiddenPosts, deletionLogs] = await Promise.all([
     fetchAdminTerms(),
     fetchInquiries().catch(() => []),
+    fetchHiddenPosts().catch(() => []),
+    fetchDeletionLogs().catch(() => []),
   ])
-  return { terms, inquiries }
+  return { terms, inquiries, hiddenPosts, deletionLogs }
 }
 
 // 저장한 장소의 별점·후기 수를 보여주려고 장소 후기도 같이 불러옴 (못 불러와도 글 목록은 열리게)
@@ -195,24 +205,32 @@ function RootLayout() {
   const toastTimer = useRef<number | undefined>(undefined)
 
   // 사이트 확인 창 (useConfirm으로 어느 페이지에서나 띄움)
+  // usePromptReason으로 띄우면 이유 입력칸이 있는 창 (확인하면 적은 이유, 취소하면 null)
   const [confirmRequest, setConfirmRequest] = useState<
-    (ConfirmOptions & { resolve: (ok: boolean) => void }) | null
+    (PromptOptions & { resolve: (reason: string | null) => void }) | null
   >(null)
   const confirm = useCallback(
     (options: ConfirmOptions) =>
       new Promise<boolean>((resolve) =>
-        setConfirmRequest({ ...options, resolve }),
+        setConfirmRequest({ ...options, resolve: (reason) => resolve(reason !== null) }),
+      ),
+    [],
+  )
+  const promptReason = useCallback(
+    (options: PromptOptions) =>
+      new Promise<string | null>((resolve) =>
+        setConfirmRequest({ ...options, placeholder: options.placeholder ?? "", resolve }),
       ),
     [],
   )
   const answerConfirm = useCallback(
-    (ok: boolean) => {
-      confirmRequest?.resolve(ok)
+    (reason: string | null) => {
+      confirmRequest?.resolve(reason)
       setConfirmRequest(null)
     },
     [confirmRequest],
   )
-  const cancelConfirm = useCallback(() => answerConfirm(false), [answerConfirm])
+  const cancelConfirm = useCallback(() => answerConfirm(null), [answerConfirm])
 
   // 로그아웃하면 화면 가운데에 잠깐 안내를 띄움 (관리자 화면처럼 페이지가 바뀌어도 유지)
   const [logoutNotice, setLogoutNotice] = useState(0)
@@ -253,6 +271,7 @@ function RootLayout() {
     <LoginPromptContext value={(notice, next) => setLoginPrompt({ notice, next })}>
       <ToastContext value={showToast}>
       <ConfirmContext value={confirm}>
+      <PromptReasonContext value={promptReason}>
         <Outlet />
         <ScrollRestoration />
         {loginPrompt && (
@@ -293,10 +312,12 @@ function RootLayout() {
             message={confirmRequest.message}
             confirmLabel={confirmRequest.confirmLabel}
             checkLabel={confirmRequest.checkLabel}
+            reasonPlaceholder={confirmRequest.placeholder}
             onCancel={cancelConfirm}
-            onConfirm={() => answerConfirm(true)}
+            onConfirm={(reason) => answerConfirm(reason)}
           />
         )}
+      </PromptReasonContext>
       </ConfirmContext>
       </ToastContext>
     </LoginPromptContext>
@@ -439,11 +460,13 @@ function ProfileRoute() {
 
 function AdminRoute() {
   usePageTitle("관리자 페이지")
-  const { terms, inquiries } = useLoaderData<typeof adminLoader>()
+  const { terms, inquiries, hiddenPosts, deletionLogs } = useLoaderData<typeof adminLoader>()
   return (
     <Admin
       terms={terms}
       inquiries={inquiries}
+      hiddenPosts={hiddenPosts}
+      deletionLogs={deletionLogs}
       onNavigate={usePageNavigation()}
     />
   )
