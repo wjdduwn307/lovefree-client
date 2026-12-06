@@ -298,7 +298,8 @@ export default function Detail({
               </button>
             </div>
           )}
-          {isAdmin && !post.isMine && !post.hiddenAt && (
+          {/* 관리자는 본인 글도 숨길 수 있음 */}
+          {isAdmin && !post.hiddenAt && (
             <div className="owner-actions">
               <button className="admin-moderate" disabled={busy} onClick={hidePost}>
                 관리자 · 숨기기
