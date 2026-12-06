@@ -42,7 +42,7 @@ export const Ambience = (() => {
     const t = ctx.currentTime + 0.02, f = r(2300, 3900), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     const out = gain(1); if (pan) { pan.pan.value = r(-0.9, 0.9); out.connect(pan); pan.connect(master); } else out.connect(master);
     const n = Math.random() < 0.35 ? 2 : 1;
-    for (let k = 0; k < n; k++) for (const [mul, amp] of [[1, .05], [2.76, .022], [5.4, .01]]) {
+    for (let k = 0; k < n; k++) for (const [mul, amp] of [[1, .025], [2.76, .011], [5.4, .005]]) {
       const o = ctx.createOscillator(), g = gain(0), tt = t + k * r(0.09, 0.16);
       o.frequency.value = f * mul; o.connect(g); g.connect(out);
       g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(amp, tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + r(0.25, 0.5));
@@ -51,11 +51,12 @@ export const Ambience = (() => {
   }
   function steam() {          // milk steamer hiss with a little gurgle
     const t = ctx.currentTime + 0.05, dur = r(2.5, 4);
-    const hp = filt('highpass', 2600), g = gain(0), s = noise(hp); hp.connect(g); g.connect(master);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.35); g.gain.setValueAtTime(0.16, t + dur - 0.6); g.gain.linearRampToValueAtTime(0, t + dur);
+    // hiss kept quiet and with the harsh top cut off (lowpass) so it sits behind the clinks
+    const hp = filt('highpass', 2600), soft = filt('lowpass', 6500), g = gain(0), s = noise(hp); hp.connect(soft); soft.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.6); g.gain.setValueAtTime(0.05, t + dur - 0.8); g.gain.linearRampToValueAtTime(0, t + dur);
     const lp = filt('lowpass', 380), g2 = gain(0), s2 = noise(lp); lp.connect(g2); g2.connect(master);
-    g2.gain.setValueAtTime(0, t + 0.6); g2.gain.linearRampToValueAtTime(0.35, t + 1.2); g2.gain.linearRampToValueAtTime(0, t + dur);
-    lfo(9, 0.15, g2.gain);
+    g2.gain.setValueAtTime(0, t + 0.6); g2.gain.linearRampToValueAtTime(0.18, t + 1.2); g2.gain.linearRampToValueAtTime(0, t + dur);
+    lfo(9, 0.08, g2.gain);
     s.stop(t + dur + 0.1); s2.stop(t + dur + 0.1);
   }
   const CHORDS = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]];   // Fmaj7 Em7 Dm7 Cmaj7
@@ -91,7 +92,7 @@ export const Ambience = (() => {
     start() {                 // call from a click handler (browser autoplay rules)
       try { if (!ctx) build(); ctx.resume(); } catch (e) { return; }
       timers.forEach(clearTimeout); timers = []; active = true;
-      every(clink, 1500, 4800); every(steam, 16000, 34000); every(chord, 4000, 4000);
+      every(clink, 3000, 7000); every(steam, 30000, 60000); every(chord, 4000, 4000);
       fade(enabled ? level : 0, 1.5);
     },
     setLevel(v) { level = v; if (active && enabled) fade(v, 1.2); },
