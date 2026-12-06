@@ -27,13 +27,13 @@ export const Ambience = (() => {
     master = gain(0);
     const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
     buf = pinkBuffer(6);
-    // room tone (air, fridge hum)
-    const room = filt('lowpass', 650); noise(room).loop = true; const rg = gain(0.45); room.connect(rg); rg.connect(master);
+    // room tone (air, fridge hum) and murmur kept low: a faint bed, not a hiss
+    const room = filt('lowpass', 650); noise(room).loop = true; const rg = gain(0.12); room.connect(rg); rg.connect(master);
     // crowd murmur: band-passed noise voices whose loudness drifts and flutters like speech
     for (const [f, q, rate, v] of [[330, 1.1, 0.13, .5], [520, 1.4, 0.21, .42], [780, 1.7, 0.09, .32], [1150, 2.2, 0.27, .2]]) {
-      const bp = filt('bandpass', f, q), g = gain(v * 0.55);
+      const bp = filt('bandpass', f, q), g = gain(v * 0.19);
       noise(bp); bp.connect(g);
-      lfo(rate, v * 0.4, g.gain); lfo(rate * r(14, 22), v * 0.18, g.gain);
+      lfo(rate, v * 0.14, g.gain); lfo(rate * r(14, 22), v * 0.063, g.gain);
       const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
       if (pan) { pan.pan.value = r(-0.6, 0.6); g.connect(pan); pan.connect(master); } else g.connect(master);
     }
@@ -67,13 +67,13 @@ export const Ambience = (() => {
     notes.forEach((m, i) => {
       const o = ctx.createOscillator(), g = gain(0); o.type = 'triangle'; o.frequency.value = hz(m); o.detune.value = r(-6, 6);
       o.connect(g); g.connect(lp); const tt = t + i * 0.03;
-      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(0.011, tt + 0.08); g.gain.exponentialRampToValueAtTime(0.0008, tt + 3.9);
+      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(0.022, tt + 0.08); g.gain.exponentialRampToValueAtTime(0.0008, tt + 3.9);
       o.start(tt); o.stop(tt + 4);
     });
     if (Math.random() < 0.6) {  // a little melody note on top
       const o = ctx.createOscillator(), g = gain(0), m = notes[3] + [5, 7, 9, 12][(Math.random() * 4) | 0], tt = t + r(0.8, 2.2);
       o.type = 'sine'; o.frequency.value = hz(m); o.connect(g); g.connect(lp);
-      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(0.009, tt + 0.02); g.gain.exponentialRampToValueAtTime(0.0006, tt + 1.6);
+      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(0.018, tt + 0.02); g.gain.exponentialRampToValueAtTime(0.0006, tt + 1.6);
       o.start(tt); o.stop(tt + 1.7);
     }
   }
