@@ -39,7 +39,7 @@ function findPrompt() {
   for (const s of SEATS) { if (s.occ) continue; const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < reach(s) && d < bd) { bd = d; best = s; } }
   if (!best) {
     for (const t of Object.values(TABLES)) {
-      const full = t.seats.every(x => x.occ === 'npc' || x.occ === 'reserved' || x.occ === 'remote');
+      const full = t.seats.every(x => x.occ === 'npc' || x.occ === 'reserved' || x.occ === 'remote' || x.occ === 'peer');
       if (full && t.seats.some(x => Math.hypot(p.x - x.x, p.z - x.z) < reach(x) + 0.25)) return { type: 'busy', table: t, blocked: true };
     }
     return null;
@@ -324,7 +324,7 @@ function slideTo(x, y, z, ry, dur, done) {
     done: () => { sliding = false; done && done(); } });
 }
 function sitCasual(s, extra = {}) {
-  s.occ = 'me'; if (!extra.group) oppositeOf(s).occ = 'reserved';
+  s.occ = 'me'; if (!extra.group && !oppositeOf(s).occ) oppositeOf(s).occ = 'reserved';   // 맞은편에 다른 사람이 있으면 그대로 둠
   G.seated = { seat: s, table: s.table, data: null, mode: 'wait', casual: true, ...extra };
   for (const k in keys) keys[k] = false; resetJoy();
   document.body.classList.add('casual');

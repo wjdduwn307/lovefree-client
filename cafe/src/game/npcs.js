@@ -48,6 +48,7 @@ const GROUP_SHARE = ['저도 비슷한 적 있어요… 그때 혼자 엄청 끙
 export const GROUP_AGREE = ['맞아요, 저도 같은 생각이에요 🙂', '좋은 말씀이에요. 하나 덧붙이면, 너무 혼자 결론 내리지 않았으면 해요.', '천천히 얘기해도 괜찮아요. 다들 들을 준비 됐어요 😇'];
 export const LISTENER_GREET = ['어서 오세요 😇 편하게 얘기해요.', '반가워요! 여기선 다 익명이니까 부담 갖지 마세요.'];
 export let npcs = []; G.talkIdx = 1;
+export const staticSeats = new Set();          // populate()가 처음부터 NPC를 앉힌 자리 (시뮬로 온 NPC 자리와 구분)
 export const groups = {};
 
 function clearNPCs() {
@@ -157,5 +158,6 @@ export function populate(role) {
   const rs = TABLES.w0.seats[4], rch = makeCharacter('#cdbfff', '#4a3a2a');
   decorate(rch, { anon: true, bubble: '☕ 휴식 중' }); seatChar(rch, rs); rs.occ = 'npc'; rch.userData.drinkIdx = 0;
   npcs.push({ ch: rch, seat: rs, state: 'busy', data: { type: 'talker' } });
+  staticSeats.clear(); for (const s of SEATS) if (s.occ === 'npc') staticSeats.add(s);
 }
 

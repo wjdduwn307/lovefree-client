@@ -42,7 +42,9 @@
 
 ```
 cafe:f1, cafe:f2        (private, 로그인 사용자 누구나)
-  presence key = pid    { pid, name, lv, look:{color,hair}, role:'talk'|'listen', seat:'q0.2'|null, held:0~5|null, title }
+  presence key = pid    { pid, role, name, lv, color, hair, live, seat:'b0.1'|null(1:1 실제 대화), sit:'q0.2'|null(그 밖의 자리),
+                          held:0~5|null(든 음료), mass(안마 중), busy:['q0.1',…](내 화면에만 온 NPC 자리), title, x, z, y, ry }
+                        → 받은 쪽은 sit·busy 자리를 'peer'로 막아 겹쳐 앉지 못하게 하고, 그 자리의 내 NPC는 숨김
   broadcast 'mv'        { pid, x, z, ry, y }
 
 room:<room_id>          (private, 그 방 멤버만 — realtime.messages RLS)
