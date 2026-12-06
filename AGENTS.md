@@ -3,6 +3,7 @@
 연애 고민을 익명으로 나누고 해결 후기와 "해방 장소"를 공유하는 서비스의 React 클라이언트.
 API 서버는 별도 저장소 `lovefree-server`(로컬 경로 `../lovefree-server`)에 있다.
 배포: https://lovefree.vercel.app (Vercel), API: https://lovefree-server.onrender.com (Render).
+서비스의 목적·범위·기능별 규칙과 완료 기준은 [docs/PRD.md](docs/PRD.md)에 있다. 기능을 추가·변경하면 PRD의 해당 FR·업무 규칙도 함께 고친다.
 
 ## 기술 스택과 폴더 구조
 - React 19, React Router 8 (`createBrowserRouter` + loader), Vite 8, TypeScript 6, Tailwind CSS 4, axios, `@supabase/supabase-js`, Node 24.x, ESM.
