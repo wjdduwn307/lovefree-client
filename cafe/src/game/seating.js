@@ -287,16 +287,9 @@ export function seatShift(code) {
   return true;
 }
 // mobile ◀ ▶: move to the free seat on the SCREEN's left / right (whatever way the camera faces)
-// With the camera almost square to the sofa the dot product hovers around 0 and would flip every frame
-// (the buttons flickered on mobile), so the left/right mapping only changes once it is clearly the other way.
-let shiftFlip = { seat: null, flip: false };
 function shiftCode(screenDir) {
   const s = G.seated.seat, rx = -Math.cos(s.ry), rz = Math.sin(s.ry), c = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
-  const d = rx * c.x + rz * c.z;
-  if (shiftFlip.seat !== s) shiftFlip = { seat: s, flip: d < 0 };
-  else if (d < -0.3) shiftFlip.flip = true;
-  else if (d > 0.3) shiftFlip.flip = false;
-  return (shiftFlip.flip ? -screenDir : screenDir) > 0 ? 'KeyD' : 'KeyA';
+  return (rx * c.x + rz * c.z) * screenDir >= 0 ? 'KeyD' : 'KeyA';
 }
 function canShift(code) {
   const s = G.seated.seat, rx = -Math.cos(s.ry), rz = Math.sin(s.ry), dir = code === 'KeyD' ? 1 : -1;

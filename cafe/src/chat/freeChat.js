@@ -14,7 +14,8 @@ const FREE_CHATTER = ['여기 소파 진짜 푹신하다', '오늘 날씨 좋네
   '여기 안마의자 써보신 분?', '두쫀쿠 먹어봤는데 진짜 쫀득해요'];
 export const FREE_REPLY = ['오 맞아요 ㅋㅋ', '반가워요! 👋', '헉 저도요', '그거 좋다~', 'ㅎㅎ 공감해요', '오 처음 들어봐요!', '좋은 하루 보내요 ☺️'];
 export const free = { joined: false, timer: 0, people: [], room: null };
-export const inSofa = () => G.screen === 'cafe' && G.seated && G.seated.solo && G.seated.table.kind === 'sofa';
+// always a real boolean: callers pass it to classList.toggle(name, force), where undefined means 'flip'
+export const inSofa = () => Boolean(G.screen === 'cafe' && G.seated && G.seated.solo && G.seated.table.kind === 'sofa');
 const SOFA_NAME = { s0: 'A', s1: 'B', s2: 'C', s3: 'D' };
 export const freeSay = (p, t) => addMsg(t, 'them', `${p.emoji} ${p.name} Lv.${p.lv}`);
 function joinFree() {
